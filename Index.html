@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 融合交易决策器 (Bit浪浪 × 运动Tony)</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a212b;
+      --border: #2c3746;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --blue: #2f81f7;
+      --green: #2ea043;
+      --red: #f85149;
+      --orange: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 14px 44px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    h1 { font-size: 21px; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 640px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 54px; }
+    details summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+    }
+    .key-status {
+      font-size: 12px;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(46,160,67,0.18);
+      color: #56d364;
+    }
+    .key-status.missing {
+      background: rgba(248,81,73,0.18);
+      color: #ff7b72;
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm {
+      width: auto;
+      margin-top: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      background: #2c3746;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill b { color: var(--text); }
+    .ai-output {
+      line-height: 1.75;
+      font-size: 14.5px;
+    }
+    .ai-output h2, .ai-output h3 {
+      font-size: 16px;
+      margin: 16px 0 8px;
+      color: #79c0ff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .ai-output ul, .ai-output ol {
+      padding-left: 20px;
+      margin: 6px 0 10px;
+    }
+    .ai-output table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .ai-output th, .ai-output td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: left;
+    }
+    .ai-output th { background: #0d1117; color: var(--muted); }
+    .ai-output code {
+      background: #0d1117;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #79c0ff;
+    }
+    .hidden { display: none; }
+    .err { color: #ff7b72; font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧠 AI 融合交易决策器</h1>
+    <div class="sub">实时抓币安多周期裸 K ＋ Gemini AI 按「Bit浪浪 × 运动Tony」体系灵活点评</div>
+
+    <!-- API 设置卡片 -->
+    <div class="card">
+      <details id="apiDetails">
+        <summary>
+          🔑 Gemini API 设置（仅保存在你本机浏览器，不上传 GitHub）
+          <span id="keyBadge" class="key-status missing">未配置 Key</span>
+        </summary>
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label>Gemini API Key（从 Google AI Studio 免费获取）</label>
+            <input id="apiKey" type="password" placeholder="AIzaSy..." />
+          </div>
+          <div>
+            <label>模型选择</label>
+            <select id="modelName">
+              <option value="gemini-2.5-flash">gemini-2.5-flash（推荐：极速且免费额度高）</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro（更深度推理，速度稍慢）</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-sm" onclick="saveApiConfig()">保存设置到本机</button>
+      </details>
+    </div>
+
+    <!-- 开单输入卡片 -->
+    <div class="card">
+      <div class="grid-3">
+        <div>
+          <label>币种（如 BTC / ETH / SOL）</label>
+          <input id="coin" value="BTC" placeholder="BTC" />
+        </div>
+        <div>
+          <label>方向</label>
+          <select id="direction">
+            <option value="做多">做多 (Long)</option>
+            <option value="做空">做空 (Short)</option>
+          </select>
+        </div>
+        <div>
+          <label>杠杆倍数</label>
+          <input id="leverage" type="number" min="1" max="50" value="5" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>账户总资金 (USDT)</label>
+          <input id="equity" type="number" min="100" step="100" value="10000" />
+        </div>
+        <div>
+          <label>计划进场价（留空或 0 则用实时现价）</label>
+          <input id="customEntry" type="number" step="any" placeholder="实时现价" />
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label>可选：补充你的盘面体感（如「刚出现插针反包」「前面刚连损两笔」「市场土狗很热」）</label>
+        <textarea id="userNote" placeholder="可留空，直接让 AI 看多周期裸 K 判断..."></textarea>
+      </div>
+
+      <button id="runBtn" onclick="runAIAnalysis()">抓取实时 K 线并让 AI 审单</button>
+      <div id="errBox" class="err hidden"></div>
+    </div>
+
+    <!-- AI 分析输出卡片 -->
+    <div id="resultCard" class="card hidden">
+      <div id="metaBar" class="meta-bar"></div>
+      <div id="aiOutput" class="ai-output"></div>
+    </div>
+  </div>
+
+  <script>
+    const BINANCE_URL = "https://data-api.binance.vision/api/v3/klines";
+
+    const SYSTEM_PROMPT = `你是用户的私人加密货币交易风控官，严格执行「Bit浪浪裸K情绪周期 × 运动Tony趋势资金管理」融合交易系统。
+你的职责是根据提供的实时多周期裸 K 数据（BTC 1D、BTC 4H、目标币种 4H 与 15m）和用户计划，给出**犀利、客观、灵活、不机械**的审单建议。不要使用 MACD、KDJ 等复杂指标，只看裸 K 结构、箱体收敛、二次探顶/底、假突破反包、相对强弱(RS)、单根 MA20 与量能。
+
+【核心规则】
+1. 市场季节（BTC 日线定调）：
+   - 春天（大箱体收敛末期/刚启动）：准备进攻。
+   - 夏天（主升共振）：积极进攻，聚焦强势龙头。
+   - 秋天（高位震荡/偏离大/杂毛补涨）：强制缩仓、分批止盈、严禁格局。
+   - 冬天（深度回调/宽幅震荡破位）：一票否决，严禁做多打突破。
+   - 顺势铁律：明确趋势后只做一个方向，绝不试图多空双吃。
+2. 六大买卖点归类（不属其一皆为无逻辑单）：
+   - ① 启动位（顶级/重仓格局） / ④ 二波启动位（顶级/重仓格局）
+   - ② 主升浪小分歧低吸（次优，同轮主升最多接两次分歧）
+   - ③ 阶段摸顶空 / ⑤ 大顶空（逆势，难做，需见五浪背离或假突破反包，见急跌先减仓）
+   - ⑥ 箱体反弹（最差，严禁格局，分批止盈）
+3. 标的分化与硬性资金红线（任一违规即一票否决）：
+   - 杠杆上限：BTC/ETH 不超过 10x；山寨币不超过 5x。
+   - 单笔最大亏损 <= 账户总资金 5%（由有效结构止损距离反推最大可开仓位与保证金；初始试仓保证金建议 <= 10%）。
+   - 有效结构止损：必须设在“跌穿/涨破即证明短期逻辑失效”的裸 K 关键结构外，绝不可为了开单硬缩止损；若止损过宽(>5%)或追高，直接否决或建议等回踩。
+   - 严禁亏损加仓摊平；总资金回撤 30% 无条件熔断。
+   - BTC/ETH 适合“试仓+浮盈加仓(1:1:1)+移动止损”；山寨币严禁在高位假突破处重仓加仓拉高均价。
+
+【输出格式要求】
+请直接按以下结构精炼输出（使用中文 Markdown）：
+1. **最终判定**：开头第一行直接给出明确结论（✅ 通过审单 / ⚠️ 降级轻仓 / ⛔ 一票否决禁止开单）及 1 句话核心理由。
+2. **核心执行参数表**：用 Markdown 表格列出：参考进场价、有效结构止损价（及止损幅度%与含杠杆亏损%）、TP1 分批止盈价（及盈亏比）、TP2 格局目标价（及盈亏比）、建议最大试仓保证金（USDT，严格满足 <=5% 亏损与 <=10% 试仓）。
+3. **裸 K 结构与大饼季节拆解**：结合你看到的真实 K 线细节（箱体位置、有无假突破/插针、二次探顶/底、相对大饼强弱、属于六大买卖点哪一类）做人性化分析。
+4. **操作与心魔提醒**：给出具体的持仓/分批止盈/加仓纪律；若用户备注了连损、FOMO 或逆势心态，直接严厉点破。`;
+
+    // 初始化读取本地保存的 Key
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("gemini_api_key") || "";
+      const savedModel = localStorage.getItem("gemini_model") || "gemini-2.5-flash";
+      document.getElementById("apiKey").value = savedKey;
+      document.getElementById("modelName").value = savedModel;
+      updateKeyBadge(savedKey);
+      if (!savedKey) document.getElementById("apiDetails").open = true;
+    });
+
+    function updateKeyBadge(key) {
+      const badge = document.getElementById("keyBadge");
+      if (key && key.trim().length > 10) {
+        badge.textContent = "已配置本机 Key";
+        badge.classList.remove("missing");
+      } else {
+        badge.textContent = "未配置 Key";
+        badge.classList.add("missing");
+      }
+    }
+
+    function saveApiConfig() {
+      const key = document.getElementById("apiKey").value.trim();
+      const model = document.getElementById("modelName").value;
+      localStorage.setItem("gemini_api_key", key);
+      localStorage.setItem("gemini_model", model);
+      updateKeyBadge(key);
+      if (key) document.getElementById("apiDetails").open = false;
+    }
+
+    async function getKlines(symbol, interval, limit = 30) {
+      const url = `${BINANCE_URL}?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${limit}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`币安行情拉取失败 (${symbol} ${interval})，请检查币种名`);
+      const data = await res.json();
+      return data.map(k => ({
+        t: new Date(k[0]).toISOString().slice(5, 16).replace("T", " "),
+        o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5]
+      }));
+    }
+
+    function calcSMA(arr, n) {
+      const s = arr.slice(-n);
+      return s.reduce((a, b) => a + b, 0) / s.length;
+    }
+
+    function fmtNum(p) {
+      if (p >= 1000) return p.toFixed(2);
+      if (p >= 1) return p.toFixed(4);
+      return p.toFixed(6);
+    }
+
+    function compressKlines(klines, count) {
+      return klines.slice(-count).map(k =>
+        `${k.t}|O:${fmtNum(k.o)} H:${fmtNum(k.h)} L:${fmtNum(k.l)} C:${fmtNum(k.c)} V:${Math.round(k.v)}`
+      ).join("\n");
+    }
+
+    // 轻量 Markdown 转 HTML（支持标题、粗体、列表、表格）
+    function renderMarkdown(md) {
+      let html = md
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      // 表格转换
+      html = html.replace(/((?:^\|.+\|\n?)+)/gm, block => {
+        const rows = block.trim().split("\n").filter(r => !/^\|[\s\-:|]+\|$/.test(r));
+        if (!rows.length) return block;
+        const makeRow = (r, tag) => "<tr>" + r.slice(1, -1).split("|").map(c => `<${tag}>${c.trim()}</${tag}>`).join("") + "</tr>";
+        return `<table><thead>${makeRow(rows[0], "th")}</thead><tbody>${rows.slice(1).map(r => makeRow(r, "td")).join("")}</tbody></table>`;
+      });
+
+      html = html
+        .replace(/^### (.*$)/gm, "<h3>$1</h3>")
+        .replace(/^## (.*$)/gm, "<h2>$1</h2>")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`(.*?)`/g, "<code>$1</code>")
+        .replace(/^\s*[-*] (.*$)/gm, "<li>$1</li>")
+        .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+        .replace(/\n{2,}/g, "<br><br>")
+        .replace(/\n/g, "<br>");
+      return html;
+    }
+
+    async function runAIAnalysis() {
+      const apiKey = (document.getElementById("apiKey").value || localStorage.getItem("gemini_api_key") || "").trim();
+      const model = document.getElementById("modelName").value;
+      const errBox = document.getElementById("errBox");
+      const btn = document.getElementById("runBtn");
+      const resultCard = document.getElementById("resultCard");
+
+      if (!apiKey) {
+        errBox.textContent = "请先展开上方「Gemini API 设置」填入你的免费 API Key 并保存。";
+        errBox.classList.remove("hidden");
+        document.getElementById("apiDetails").open = true;
+        return;
+      }
+
+      const coin = document.getElementById("coin").value.trim().toUpperCase();
+      const direction = document.getElementById("direction").value;
+      const leverage = parseFloat(document.getElementById("leverage").value) || 1;
+      const equity = parseFloat(document.getElementById("equity").value) || 10000;
+      const customEntry = parseFloat(document.getElementById("customEntry").value) || 0;
+      const userNote = document.getElementById("userNote").value.trim();
+
+      if (!coin) return;
+      const symbol = coin.endsWith("USDT") ? coin : `${coin}USDT`;
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "1/2 正在拉取币安多周期裸 K...";
+
+      try {
+        const [btc1d, btc4h, alt4h, alt15m] = await Promise.all([
+          getKlines("BTCUSDT", "1d", 30),
+          getKlines("BTCUSDT", "4h", 25),
+          getKlines(symbol, "4h", 30),
+          getKlines(symbol, "15m", 30)
+        ]);
+
+        const livePrice = alt15m[alt15m.length - 1].c;
+        const entry = customEntry > 0 ? customEntry : livePrice;
+        const btcMa20D = calcSMA(btc1d.map(k => k.c), 20);
+        const altMa20_4h = calcSMA(alt4h.map(k => k.c), 20);
+        const altRet = (alt4h[alt4h.length - 1].c / alt4h[alt4h.length - 13].c - 1) * 100;
+        const btcRet = (btc4h[btc4h.length - 1].c / btc4h[btc4h.length - 13].c - 1) * 100;
+        const rsDiff = altRet - btcRet;
+
+        btn.textContent = "2/2 Gemini AI 正在按融合体系拆解结构...";
+
+        const userPrompt = `【用户开单计划】
+- 标的：${symbol}
+- 方向：${direction}
+- 杠杆：${leverage}x
+- 计划进场价：${fmtNum(entry)}（实时现价：${fmtNum(livePrice)}）
+- 账户总资金：${equity} USDT（单笔 5% 最大亏损额 = ${(equity * 0.05).toFixed(1)} USDT；10% 试仓保证金上限 = ${(equity * 0.10).toFixed(1)} USDT）
+- 用户补充体感：${userNote || "无"}
+
+【基础参考指标】
+- BTC 日线现价：${fmtNum(btc1d[btc1d.length - 1].c)} | BTC 日线 MA20：${fmtNum(btcMa20D)}
+- ${symbol} 4H MA20：${fmtNum(altMa20_4h)} | 近12根4H相对BTC强弱(RS)：${rsDiff >= 0 ? "+" : ""}${rsDiff.toFixed(2)}%
+
+【BTC 日线最近 15 根裸 K（判断春夏秋冬）】
+${compressKlines(btc1d, 15)}
+
+【${symbol} 4H 最近 22 根裸 K（判断大结构、箱体、空间与第几波）】
+${compressKlines(alt4h, 22)}
+
+【${symbol} 15m 最近 24 根裸 K（判断右侧拐点、假突破反包与有效结构止损）】
+${compressKlines(alt15m, 24)}`;
+
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const gRes = await fetch(geminiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.3 }
+          })
+        });
+
+        const gData = await gRes.json();
+        if (!gRes.ok) {
+          throw new Error(gData.error?.message || "Gemini API 调用失败，请检查 API Key 或网络");
+        }
+
+        const aiText = gData.candidates?.[0]?.content?.parts?.[0]?.text || "未收到 AI 回复";
+
+        document.getElementById("metaBar").innerHTML = `
+          <span class="pill">标的 <b>${symbol}</b></span>
+          <span class="pill">现价 <b>${fmtNum(livePrice)}</b></span>
+          <span class="pill">4H MA20 <b>${fmtNum(altMa20_4h)}</b></span>
+          <span class="pill">RS(vs BTC) <b>${rsDiff >= 0 ? "+" : ""}${rsDiff.toFixed(2)}%</b></span>
+          <span class="pill">模型 <b>${model}</b></span>
+        `;
+        document.getElementById("aiOutput").innerHTML = renderMarkdown(aiText);
+        resultCard.classList.remove("hidden");
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "抓取实时 K 线并让 AI 审单";
+      }
+    }
+  </script>
+</body>
+</html>
