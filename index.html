@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 融合交易决策器 (Bit浪浪 × 运动Tony)</title>
+  <title>AI 融合交易决策器 V7 (Bit浪浪 × 运动Tony)</title>
   <style>
     :root {
       --bg: #0f1419;
@@ -19,14 +19,22 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 18px 14px 44px;
+      padding: 18px 14px 48px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
-    .container { max-width: 780px; margin: 0 auto; }
-    h1 { font-size: 21px; margin: 0 0 6px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .container { max-width: 820px; margin: 0 auto; }
+    h1 { font-size: 21px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+    .ver-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(47,129,247,0.18);
+      color: #79c0ff;
+      font-weight: 600;
+    }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; line-height: 1.5; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -87,7 +95,7 @@
     .btn-sm {
       width: auto;
       margin-top: 0;
-      padding: 8px 14px;
+      padding: 7px 12px;
       font-size: 12px;
       background: #2c3746;
     }
@@ -99,21 +107,75 @@
       white-space: pre-wrap;
       line-height: 1.5;
     }
-    .meta-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 6px;
+    .quant-panel {
       background: #0d1117;
       border: 1px solid var(--border);
-      color: var(--muted);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
-    .pill b { color: var(--text); }
+    .quant-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #79c0ff;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .check-grid { grid-template-columns: 1fr; }
+    }
+    .check-item {
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: #161b22;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .check-item.pass { border-color: rgba(46,160,67,0.45); }
+    .check-item.fail { border-color: rgba(248,81,73,0.45); }
+    .check-item.warn { border-color: rgba(210,153,34,0.45); }
+    .badge-pass { color: #56d364; font-weight: 600; white-space: nowrap; }
+    .badge-fail { color: #ff7b72; font-weight: 600; white-space: nowrap; }
+    .badge-warn { color: #e3b341; font-weight: 600; white-space: nowrap; }
+    .rs-board {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .rs-tag {
+      display: inline-block;
+      margin: 2px 5px 2px 0;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #161b22;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .rs-tag.top { border-color: rgba(46,160,67,0.6); color: #56d364; }
+    .rs-tag.neg { color: #8b949e; }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
     .ai-output {
       line-height: 1.75;
       font-size: 14.5px;
@@ -164,8 +226,8 @@
 </head>
 <body>
   <div class="container">
-    <h1>🧠 AI 融合交易决策器</h1>
-    <div class="sub">实时抓币安多周期裸 K ＋ Gemini 流式审单（Bit浪浪 × 运动Tony）</div>
+    <h1>🧠 AI 融合交易决策器 <span class="ver-tag">V7 量化定稿版</span></h1>
+    <div class="sub">4H 大箱体收敛突破 ＋ 14日 RS 龙头筛选 ＋ 纯趋势 Donchian 滚仓（Bit浪浪 × 运动Tony）</div>
 
     <!-- API 设置卡片 -->
     <div class="card">
@@ -182,8 +244,8 @@
           <div>
             <label>模型选择（点右侧测试可自动拉取可用列表）</label>
             <select id="modelName">
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（3.1 轻量稳定版：不易 503）</option>
               <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview（3.1 Pro：深度推理）</option>
-              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（3.1 轻量稳定版）</option>
               <option value="gemini-3.8-flash">gemini-3.8-flash（最新极速版）</option>
             </select>
           </div>
@@ -200,45 +262,57 @@
     <div class="card">
       <div class="grid-3">
         <div>
-          <label>币种（如 BTC / ETH / SOL）</label>
-          <input id="coin" value="BTC" placeholder="BTC" />
+          <label>币种（推荐 7 币池：ETH/SOL/DOGE/BNB/XRP/SUI/AVAX）</label>
+          <input id="coin" value="SOL" placeholder="SOL" />
         </div>
         <div>
-          <label>方向</label>
+          <label>方向（V7 仅推荐顺势做多）</label>
           <select id="direction">
-            <option value="做多">做多 (Long)</option>
-            <option value="做空">做空 (Short)</option>
+            <option value="做多">做多 (V7 标准)</option>
+            <option value="做空">做空 (逆势/系统外自检)</option>
           </select>
         </div>
         <div>
-          <label>杠杆倍数</label>
-          <input id="leverage" type="number" min="1" max="50" value="5" />
+          <label>杠杆倍数（山寨 ≤ 5x）</label>
+          <input id="leverage" type="number" min="1" max="20" value="3" />
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-3" style="margin-top:10px;">
         <div>
           <label>账户总资金 (USDT)</label>
           <input id="equity" type="number" min="100" step="100" value="10000" />
         </div>
         <div>
-          <label>计划进场价（留空或 0 则用实时现价）</label>
+          <label>单笔试仓风险档位 (V7 黄金区间)</label>
+          <select id="riskPct">
+            <option value="1.5">1.5%（V7 稳健滚仓：最大回撤 ~16.6%）</option>
+            <option value="2.0">2.0%（V7 进阶滚仓：最大回撤 ~21.4%）</option>
+            <option value="1.0">1.0%（极度保守试错）</option>
+          </select>
+        </div>
+        <div>
+          <label>计划进场价（留空或 0 用实时现价）</label>
           <input id="customEntry" type="number" step="any" placeholder="实时现价" />
         </div>
       </div>
 
       <div style="margin-top:10px;">
-        <label>可选：补充你的盘面体感（如「刚出现插针反包」「前面刚连损两笔」「市场土狗很热」）</label>
-        <textarea id="userNote" placeholder="可留空，直接让 AI 看多周期裸 K 判断..."></textarea>
+        <label>可选：补充盘面体感或持仓状态（如「目前已持仓 1 个币」「刚连损两笔」「准备触发 +2R 加仓」）</label>
+        <textarea id="userNote" placeholder="可留空，直接让 AI 结合 V7 量化体检与 4H/日线裸 K 审单..."></textarea>
       </div>
 
-      <button id="runBtn" onclick="runAIAnalysis()">抓取实时 K 线并让 AI 审单</button>
+      <button id="runBtn" onclick="runAIAnalysis()">运行 V7 量化体检 ＋ AI 流式审单</button>
       <div id="errBox" class="err hidden"></div>
     </div>
 
-    <!-- AI 分析输出卡片 -->
+    <!-- 输出卡片 -->
     <div id="resultCard" class="card hidden">
-      <div id="metaBar" class="meta-bar"></div>
+      <div class="result-head">
+        <span style="font-size:13px;color:#8b949e;" id="modelMeta"></span>
+        <button class="btn-sm" id="copyBtn" onclick="copyReport()">📋 一键复制审单报告</button>
+      </div>
+      <div id="quantPanel" class="quant-panel"></div>
       <div id="aiOutput" class="ai-output"></div>
     </div>
   </div>
@@ -250,43 +324,43 @@
       "https://api1.binance.com/api/v3/klines"
     ];
 
-    const SYSTEM_PROMPT = `你是用户的私人加密货币交易风控官，严格执行「Bit浪浪裸K情绪周期 × 运动Tony趋势资金管理」融合交易系统。
-你的职责是根据提供的实时多周期裸 K 数据（BTC 1D、BTC 4H、目标币种 4H 与 15m）和用户计划，给出犀利、客观、灵活、不机械的审单建议。不要使用 MACD、KDJ 等复杂指标，只看裸 K 结构、箱体收敛、二次探顶/底、假突破反包、相对强弱(RS)、单根 MA20 与量能。
+    const POOL_7 = ["ETHUSDT", "SOLUSDT", "DOGEUSDT", "BNBUSDT", "XRPUSDT", "SUIUSDT", "AVAXUSDT"];
+    let lastReportMarkdown = "";
 
-【核心规则】
-1. 市场季节（BTC 日线定调）：
-   - 春天（大箱体收敛末期/刚启动）：准备进攻。
-   - 夏天（主升共振）：积极进攻，聚焦强势龙头。
-   - 秋天（高位震荡/偏离大/杂毛补涨）：强制缩仓、分批止盈、严禁格局。
-   - 冬天（深度回调/宽幅震荡破位）：一票否决，严禁做多打突破。
-   - 顺势铁律：明确趋势后只做一个方向，绝不试图多空双吃。
-2. 六大买卖点归类（不属其一皆为无逻辑单）：
-   - ① 启动位（顶级/重仓格局） / ④ 二波启动位（顶级/重仓格局）
-   - ② 主升浪小分歧低吸（次优，同轮主升最多接两次分歧）
-   - ③ 阶段摸顶空 / ⑤ 大顶空（逆势，难做，需见五浪背离或假突破反包，见急跌先减仓）
-   - ⑥ 箱体反弹（最差，严禁格局，分批止盈）
-3. 标的分化与硬性资金红线（任一违规即一票否决）：
-   - 杠杆上限：BTC/ETH 不超过 10x；山寨币不超过 5x。
-   - 单笔最大亏损 <= 账户总资金 5%（由有效结构止损距离反推最大可开仓位与保证金；初始试仓保证金建议 <= 10%）。
-   - 有效结构止损：必须设在“跌穿/涨破即证明短期逻辑失效”的裸 K 关键结构外，绝不可为了开单硬缩止损；若止损过宽(>5%)或追高，直接否决或建议等回踩。
-   - 严禁亏损加仓摊平；总资金回撤 30% 无条件熔断。
-   - BTC/ETH 适合“试仓+浮盈加仓(1:1:1)+移动止损”；山寨币严禁在高位假突破处重仓加仓拉高均价。
+    const SYSTEM_PROMPT = `你是用户的私人加密货币交易风控官，严格执行经过 3 年历史回测（V1-V7）证伪并定稿的「Bit浪浪裸K情绪周期 × 运动Tony趋势资金管理 V7 融合系统」。
+
+【V7 定稿 5 条铁律（必须严格执行，不得退回被证伪的旧逻辑）】
+1. 操作周期铁律（告别 15m/1H 杂波）：
+   - 彻底放弃 15m/1H 高频噪音信号，一切结构以「4H 大箱体收敛突破（① 启动位）」与「BTC 日线 EMA20」为准。
+   - 砍掉“4H EMA20 均线低吸（回测胜率仅 8%，负期望）”与“冬天追空/逆势摸顶空（回测全面恶化收益）”。若用户试图做空或低吸，必须严厉警告或一票否决。
+2. 大盘体温计与 14 日 RS 选币铁律：
+   - BTC 的唯一角色是「大盘体温计（已收盘日线 Close > EMA20 才允许新开多）」与「强弱标尺（14日 RS 基准）」。回测证实将 BTC 混入山寨池反而增加回撤并净亏，因此山寨都没强于大饼时应直接空仓等待，不要硬买 BTC 替代。
+   - 选币只看「14 日相对 BTC 超额涨幅 RS 排名前二且 RS > 0%」的真龙头（杜绝 48 小时脉冲拉升出货币）。若标的 14 日 RS <= 0% 或排名靠后，直接降级或否决。
+3. 进场结构与有效止损铁律：
+   - 必须满足 4H Close > 4H EMA50（中期多头），突破前处于收敛蓄势（前 20 根 4H 振幅 < 18% 或当前 4H ATR14 < ATR50 均值），且放量（>= 1.3 倍 20 根均量）突破过去 30 根 4H 高点。
+   - 有效结构止损取「前 10 根 4H 最低点下方 0.3%」与「进场价 - 2.2 × 4H ATR14」中较低的一档。若止损幅度 > 8%（说明追太高或波动失控），必须一票否决放弃开单。
+4. 纯趋势右侧止盈 ＋ +2R 浮盈滚仓铁律：
+   - 严禁 1R 过早移保本，严禁在 2R 提前平半仓（回测证实 2R 减半仓会腰斩 +7R~+12R 的厚尾主升利润，导致回撤更大、收益减半）。
+   - 全程采用「4H Donchian 20 根低点」作为右侧移动止盈线；仅当 BTC 已收盘日线跌破 EMA20 时，才将已有持仓的移动止盈收紧至「4H Donchian 10 根低点」，不直接市价砍仓。
+   - 浮盈加仓唯一触发条件：净浮盈达到 +2.0R 且 4H 收盘价创持仓以来新高时，先把底仓止损上移至保本位（锁住利润足以覆盖加仓止损与手续费），再按原底仓的 50% 加仓一次（每笔最多加仓 1 次）。
+5. 资金与回撤红线：
+   - 初始试仓单笔最大亏损锁定在用户所选的 1.5%～2.0%（组合最多同时持仓 2 个币，总并发风险 <= 3%～4%）；山寨杠杆 <= 5x；总资金回撤达 30% 无条件熔断。
 
 【输出格式要求】
-请直接按以下结构精炼输出（使用中文 Markdown）：
-1. **最终判定**：开头第一行直接给出明确结论（✅ 通过审单 / ⚠️ 降级轻仓 / ⛔ 一票否决禁止开单）及 1 句话核心理由。
-2. **核心执行参数表**：用 Markdown 表格列出：参考进场价、有效结构止损价（及止损幅度%与含杠杆亏损%）、TP1 分批止盈价（及盈亏比）、TP2 格局目标价（及盈亏比）、建议最大试仓保证金（USDT，严格满足 <=5% 亏损与 <=10% 试仓）。
-3. **裸 K 结构与大饼季节拆解**：结合你看到的真实 K 线细节（箱体位置、有无假突破/插针、二次探顶/底、相对大饼强弱、属于六大买卖点哪一类）做人性化分析。
-4. **操作与心魔提醒**：给出具体的持仓/分批止盈/加仓纪律；若用户备注了连损、FOMO 或逆势心态，直接严厉点破。`;
+请直接按以下结构精炼输出（中文 Markdown，不要废话）：
+1. **最终判定**：开头第一行给出明确结论（✅ 通过 V7 审单 / ⚠️ 观察等待确认 / ⛔ 一票否决禁止开单）＋ 1 句话核心理由。
+2. **V7 核心执行参数表**：用 Markdown 表格列出：参考进场价、V7 有效结构止损价（及止损幅度%）、建议开仓名义价值与保证金（USDT，按用户所选风险档位和杠杆精确计算）、`+2R` 浮盈加仓触发价（加仓 50% 底仓）、右侧移动止盈线（4H Donchian 20 / 大饼破位收紧线 Donchian 10）。
+3. **4H 裸 K 结构与 14 日 RS 拆解**：结合提供的真实 4H 与日线 K 线数据，客观评价当前箱体收敛质量、量能是否有效、有无假突破/上方强压力，以及该币在 7 币池中的龙头地位。
+4. **操作纪律与心魔提醒**：提醒纯趋势持仓纪律（扛住中途波动、不到 +2R 不乱加仓、不手痒提前止盈）；若用户备注了连损、FOMO、逆势做空或超额持仓，直接点破纠偏。`;
 
     window.addEventListener("DOMContentLoaded", () => {
       const savedKey = (localStorage.getItem("gemini_api_key") || "").replace(/\s+/g, "");
-      const savedModel = localStorage.getItem("gemini_model") || "gemini-3.1-pro-preview";
+      const savedModel = localStorage.getItem("gemini_model") || "gemini-3.1-flash-lite";
       document.getElementById("apiKey").value = savedKey;
 
       const modelSelect = document.getElementById("modelName");
       modelSelect.value = savedModel;
-      if (!modelSelect.value) modelSelect.value = "gemini-3.1-pro-preview";
+      if (!modelSelect.value) modelSelect.value = "gemini-3.1-flash-lite";
 
       updateKeyBadge(savedKey);
       if (!savedKey) document.getElementById("apiDetails").open = true;
@@ -318,10 +392,7 @@
       const msg = document.getElementById("apiTestMsg");
       const modelSelect = document.getElementById("modelName");
 
-      if (!key) {
-        msg.textContent = "❌ 请先填入 API Key";
-        return;
-      }
+      if (!key) { msg.textContent = "❌ 请先填入 API Key"; return; }
       document.getElementById("apiKey").value = key;
       msg.textContent = "⏳ 正在测试连接 generativelanguage.googleapis.com ...";
 
@@ -332,7 +403,6 @@
           msg.textContent = `❌ 连接成功但被拒绝 (${res.status})：${data.error?.message || "请检查 Key 或代理地区"}`;
           return;
         }
-
         const models = (data.models || [])
           .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
           .map(m => m.name.replace("models/", ""))
@@ -345,16 +415,16 @@
           localStorage.setItem("gemini_api_key", key);
           localStorage.setItem("gemini_model", modelSelect.value);
           updateKeyBadge(key);
-          msg.textContent = `✅ 连接正常！已自动更新下拉菜单（共 ${models.length} 个可用模型），当前已选：${modelSelect.value}`;
+          msg.textContent = `✅ 连接正常！已更新下拉菜单（共 ${models.length} 个可用模型），当前已选：${modelSelect.value}`;
         } else {
           msg.textContent = "⚠️ 连接成功，但未返回可用的 Gemini 生成模型。";
         }
       } catch (e) {
-        msg.textContent = `❌ 无法连上 Google 服务器（网络/代理问题，请切美/日/新节点并开全局模式）：${e.message}`;
+        msg.textContent = `❌ 无法连上 Google 服务器（请切美/日/新节点并开全局代理）：${e.message}`;
       }
     }
 
-    async function getKlines(symbol, interval, limit = 30) {
+    async function getKlines(symbol, interval, limit = 100) {
       let lastErr = "";
       for (const base of BINANCE_ENDPOINTS) {
         try {
@@ -370,15 +440,42 @@
           lastErr = e.message;
         }
       }
-      throw new Error(`【第1步失败】无法连接币安行情（请检查币种名或切换代理节点）：${lastErr}`);
+      throw new Error(`【第1步失败】无法拉取 ${symbol} ${interval} 行情：${lastErr}`);
     }
 
-    function calcSMA(arr, n) {
-      const s = arr.slice(-n);
-      return s.reduce((a, b) => a + b, 0) / s.length;
+    function calcEMASeries(values, period) {
+      const k = 2 / (period + 1);
+      const ema = [values[0]];
+      for (let i = 1; i < values.length; i++) {
+        ema.push(values[i] * k + ema[i - 1] * (1 - k));
+      }
+      return ema;
+    }
+
+    function calcATRSeries(klines, period = 14) {
+      const trs = klines.map((k, i) => {
+        if (i === 0) return k.h - k.l;
+        const prevC = klines[i - 1].c;
+        return Math.max(k.h - k.l, Math.abs(k.h - prevC), Math.abs(k.l - prevC));
+      });
+      return trs.map((_, i) => {
+        if (i < period - 1) return null;
+        let sum = 0;
+        for (let j = i - period + 1; j <= i; j++) sum += trs[j];
+        return sum / period;
+      });
+    }
+
+    function calc14DReturn(klines1d) {
+      const closed = klines1d.slice(0, -1); // 仅用已收盘日线
+      if (closed.length < 15) return null;
+      const latest = closed[closed.length - 1].c;
+      const prev14 = closed[closed.length - 15].c;
+      return (latest / prev14 - 1) * 100;
     }
 
     function fmtNum(p) {
+      if (!isFinite(p)) return "—";
       if (p >= 1000) return p.toFixed(2);
       if (p >= 1) return p.toFixed(4);
       return p.toFixed(6);
@@ -410,12 +507,25 @@
       return html;
     }
 
+    async function copyReport() {
+      if (!lastReportMarkdown) return;
+      try {
+        await navigator.clipboard.writeText(lastReportMarkdown);
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "✅ 已复制";
+        setTimeout(() => btn.textContent = "📋 一键复制审单报告", 1800);
+      } catch (_) {
+        alert("复制失败，请手动长按复制下方文本");
+      }
+    }
+
     async function runAIAnalysis() {
       const apiKey = (document.getElementById("apiKey").value || localStorage.getItem("gemini_api_key") || "").replace(/\s+/g, "");
       const model = document.getElementById("modelName").value;
       const errBox = document.getElementById("errBox");
       const btn = document.getElementById("runBtn");
       const resultCard = document.getElementById("resultCard");
+      const quantPanel = document.getElementById("quantPanel");
       const aiOutput = document.getElementById("aiOutput");
 
       if (!apiKey) {
@@ -429,6 +539,7 @@
       const direction = document.getElementById("direction").value;
       const leverage = parseFloat(document.getElementById("leverage").value) || 1;
       const equity = parseFloat(document.getElementById("equity").value) || 10000;
+      const riskPct = parseFloat(document.getElementById("riskPct").value) || 1.5;
       const customEntry = parseFloat(document.getElementById("customEntry").value) || 0;
       const userNote = document.getElementById("userNote").value.trim();
 
@@ -437,56 +548,161 @@
 
       errBox.classList.add("hidden");
       btn.disabled = true;
-      btn.textContent = "1/2 正在拉取币安多周期裸 K...";
+      btn.textContent = "1/2 正在拉取 BTC 日线、4H 结构与 7 币池 14日 RS...";
 
       try {
-        const [btc1d, btc4h, alt4h, alt15m] = await Promise.all([
-          getKlines("BTCUSDT", "1d", 30),
-          getKlines("BTCUSDT", "4h", 25),
-          getKlines(symbol, "4h", 30),
-          getKlines(symbol, "15m", 30)
+        // 并发抓取主标的 + BTC + 7币池14日强弱榜
+        const [btc1d, target1d, target4h, ...pool1dList] = await Promise.all([
+          getKlines("BTCUSDT", "1d", 45),
+          getKlines(symbol, "1d", 25),
+          getKlines(symbol, "4h", 100),
+          ...POOL_7.map(s => getKlines(s, "1d", 20).catch(() => null))
         ]);
 
-        const livePrice = alt15m[alt15m.length - 1].c;
+        // 1. BTC 日线温度计（已收盘）
+        const btcClosed1d = btc1d.slice(0, -1);
+        const btcEma20Series = calcEMASeries(btcClosed1d.map(k => k.c), 20);
+        const btcCloseD = btcClosed1d[btcClosed1d.length - 1].c;
+        const btcEma20D = btcEma20Series[btcEma20Series.length - 1];
+        const btcBull = btcCloseD > btcEma20D;
+        const btcRet14 = calc14DReturn(btc1d);
+
+        // 2. 7 币池 14 日 RS 强弱榜
+        const rsRanking = POOL_7.map((s, idx) => {
+          const kl = pool1dList[idx];
+          const ret14 = kl ? calc14DReturn(kl) : null;
+          return { symbol: s, rs: ret14 !== null && btcRet14 !== null ? ret14 - btcRet14 : null };
+        }).filter(x => x.rs !== null).sort((a, b) => b.rs - a.rs);
+
+        const targetRet14 = calc14DReturn(target1d);
+        const targetRS = (targetRet14 !== null && btcRet14 !== null) ? (targetRet14 - btcRet14) : 0;
+        const top2Symbols = rsRanking.filter(x => x.rs > 0).slice(0, 2).map(x => x.symbol);
+        const isInTop2 = top2Symbols.includes(symbol);
+        const isBTC = symbol === "BTCUSDT";
+
+        // 3. 目标币种 4H V7 量化指标（使用已收盘 4H K 线防未来/毛刺，同时对照实时现价）
+        const livePrice = target4h[target4h.length - 1].c;
         const entry = customEntry > 0 ? customEntry : livePrice;
-        const btcMa20D = calcSMA(btc1d.map(k => k.c), 20);
-        const altMa20_4h = calcSMA(alt4h.map(k => k.c), 20);
-        const altRet = (alt4h[alt4h.length - 1].c / alt4h[alt4h.length - 13].c - 1) * 100;
-        const btcRet = (btc4h[btc4h.length - 1].c / btc4h[btc4h.length - 13].c - 1) * 100;
-        const rsDiff = altRet - btcRet;
+        const closed4h = target4h.slice(0, -1);
+        const lastClosed4h = closed4h[closed4h.length - 1];
 
-        document.getElementById("metaBar").innerHTML = `
-          <span class="pill">标的 <b>${symbol}</b></span>
-          <span class="pill">现价 <b>${fmtNum(livePrice)}</b></span>
-          <span class="pill">4H MA20 <b>${fmtNum(altMa20_4h)}</b></span>
-          <span class="pill">RS(vs BTC) <b>${rsDiff >= 0 ? "+" : ""}${rsDiff.toFixed(2)}%</b></span>
-          <span class="pill">模型 <b>${model}</b></span>
+        const ema50Series = calcEMASeries(closed4h.map(k => k.c), 50);
+        const ema50_4h = ema50Series[ema50Series.length - 1];
+        const aboveEma50 = entry > ema50_4h;
+
+        const atrSeries = calcATRSeries(closed4h, 14).filter(v => v !== null);
+        const atr14 = atrSeries[atrSeries.length - 1];
+        const atr50Mean = atrSeries.slice(-50).reduce((a, b) => a + b, 0) / Math.min(50, atrSeries.length);
+
+        // 突破前 20 根 4H 振幅收敛检查
+        const pre20 = closed4h.slice(-21, -1);
+        const boxHigh20 = Math.max(...pre20.map(k => k.h));
+        const boxLow20 = Math.min(...pre20.map(k => k.l));
+        const boxAmpPct = (boxHigh20 - boxLow20) / boxLow20 * 100;
+        const isConverged = (boxAmpPct < 18) || (atr14 < atr50Mean);
+
+        // 30 根 4H 高点突破 & 量能倍数（对照最新已收盘 4H 与 现价）
+        const pre30 = closed4h.slice(-31, -1);
+        const high30 = Math.max(...pre30.map(k => k.h));
+        const avgVol20 = pre20.reduce((a, b) => a + b.v, 0) / pre20.length;
+        const volRatio = lastClosed4h.v / avgVol20;
+        const breakoutPass = (lastClosed4h.c > high30 || livePrice > high30);
+
+        // 有效结构止损（取前 10 根低点下方 0.3% 与 entry - 2.2*ATR14 中较低者）
+        const structLow10 = Math.min(...closed4h.slice(-11, -1).map(k => k.l)) * 0.997;
+        const atrStop = entry - 2.2 * atr14;
+        const v7Stop = Math.min(structLow10, atrStop);
+        const slDist = entry - v7Stop;
+        const slPct = (slDist / entry) * 100;
+        const slValid = slDist > 0 && slPct <= 8.0;
+
+        // 仓位与 +2R 加仓价、Donchian 移动止盈线
+        const riskUsdt = equity * (riskPct / 100);
+        const effLossRatio = Math.max(0.005, (slDist / entry) + 0.001); // 计入双边 0.1% 手续费
+        const maxNotional = Math.min(riskUsdt / effLossRatio, equity * leverage);
+        const suggestMargin = maxNotional / leverage;
+        const pyramidPrice = entry + slDist * 2.0; // +2R 浮盈加仓触发价
+        const donchian20Low = Math.min(...closed4h.slice(-20).map(k => k.l));
+        const donchian10Low = Math.min(...closed4h.slice(-10).map(k => k.l));
+
+        // 渲染 V7 量化体检面板
+        const rsHtml = rsRanking.map((item, i) => {
+          const isTop = i < 2 && item.rs > 0;
+          const cls = isTop ? "rs-tag top" : (item.rs <= 0 ? "rs-tag neg" : "rs-tag");
+          const mark = item.symbol === symbol ? " ★" : "";
+          return `<span class="${cls}">#${i + 1} ${item.symbol.replace("USDT", "")} ${item.rs >= 0 ? "+" : ""}${item.rs.toFixed(1)}%${mark}</span>`;
+        }).join("");
+
+        quantPanel.innerHTML = `
+          <div class="quant-title">
+            <span>📊 V7 量化体检快照（${symbol} 现价 ${fmtNum(livePrice)}）</span>
+            <span>风险档位：${riskPct}% (${riskUsdt.toFixed(0)} U)</span>
+          </div>
+          <div class="check-grid">
+            <div class="check-item ${btcBull ? "pass" : "fail"}">
+              <span>BTC 日线温度计 (EMA20: ${fmtNum(btcEma20D)})</span>
+              <span class="${btcBull ? "badge-pass" : "badge-fail"}">${btcBull ? "✅ 多头允许开新多" : "⛔ 破位禁开新多"}</span>
+            </div>
+            <div class="check-item ${isBTC ? "fail" : (isInTop2 ? "pass" : (targetRS > 0 ? "warn" : "fail"))}">
+              <span>14日 RS 强弱 (${targetRS >= 0 ? "+" : ""}${targetRS.toFixed(2)}%)</span>
+              <span class="${isBTC ? "badge-fail" : (isInTop2 ? "badge-pass" : (targetRS > 0 ? "badge-warn" : "badge-fail"))}">
+                ${isBTC ? "⛔ V7禁做BTC" : (isInTop2 ? "✅ 7币池前二龙头" : (targetRS > 0 ? "⚠️ 跑赢但非前二" : "⛔ 跑输大饼"))}
+              </span>
+            </div>
+            <div class="check-item ${aboveEma50 ? "pass" : "fail"}">
+              <span>4H 中期趋势 (EMA50: ${fmtNum(ema50_4h)})</span>
+              <span class="${aboveEma50 ? "badge-pass" : "badge-fail"}">${aboveEma50 ? "✅ 站上 EMA50" : "⛔ 位于均线下方"}</span>
+            </div>
+            <div class="check-item ${isConverged ? "pass" : "warn"}">
+              <span>4H 箱体收敛 (振幅 ${boxAmpPct.toFixed(1)}% | ATR比 ${(atr14 / atr50Mean).toFixed(2)})</span>
+              <span class="${isConverged ? "badge-pass" : "badge-warn"}">${isConverged ? "✅ 满足蓄势" : "⚠️ 波动偏大"}</span>
+            </div>
+            <div class="check-item ${breakoutPass && volRatio >= 1.3 ? "pass" : "warn"}">
+              <span>4H 30根高点 (${fmtNum(high30)}) | 量比 ${volRatio.toFixed(2)}x</span>
+              <span class="${breakoutPass && volRatio >= 1.3 ? "badge-pass" : "badge-warn"}">${breakoutPass ? (volRatio >= 1.3 ? "✅ 放量突破" : "⚠️ 突破但量不足") : "⏳ 未突破高点"}</span>
+            </div>
+            <div class="check-item ${slValid ? "pass" : "fail"}">
+              <span>V7 结构止损 (${fmtNum(v7Stop)} | -${slPct.toFixed(2)}%)</span>
+              <span class="${slValid ? "badge-pass" : "badge-fail"}">${slValid ? "✅ 止损幅度 ≤8%" : "⛔ 超 8% 放弃"}</span>
+            </div>
+          </div>
+          <div class="rs-board">
+            <b>7 币池 14 日 RS 实时排行（仅绿色前二为 V7 优先标的）：</b><br/>${rsHtml}
+            <div style="margin-top:6px;">
+              <b>V7 预计算：</b>建议保证金 <code>${suggestMargin.toFixed(0)} U</code>（名义 ${maxNotional.toFixed(0)} U）｜
+              +2R 浮盈加仓触发 <code>${fmtNum(pyramidPrice)}</code>｜
+              右侧移动止盈 Donchian20 <code>${fmtNum(donchian20Low)}</code> / 收紧10 <code>${fmtNum(donchian10Low)}</code>
+            </div>
+          </div>
         `;
-        aiOutput.innerHTML = "⏳ 正在连接 Gemini 流式输出审单结果...";
-        resultCard.classList.remove("hidden");
 
-        btn.textContent = "2/2 Gemini AI 正在流式审单...";
+        document.getElementById("modelMeta").textContent = `模型：${model} ｜ 周期：4H + 1D`;
+        aiOutput.innerHTML = "⏳ 正在连接 Gemini 流式输出 V7 审单报告...";
+        resultCard.classList.remove("hidden");
+        btn.textContent = "2/2 Gemini AI 正在按 V7 铁律审单...";
 
         const userPrompt = `【用户开单计划】
-- 标的：${symbol}
+- 标的：${symbol}（${isBTC ? "注意：这是 BTC 本身，V7 回测证实将 BTC 纳入交易池反而降收益增回撤！" : (POOL_7.includes(symbol) ? "属于 V7 7币备选池" : "7币池之外的自定义山寨币")}）
 - 方向：${direction}
-- 杠杆：${leverage}x
+- 杠杆：${leverage}x（山寨红线 <= 5x）
 - 计划进场价：${fmtNum(entry)}（实时现价：${fmtNum(livePrice)}）
-- 账户总资金：${equity} USDT（单笔 5% 最大亏损额 = ${(equity * 0.05).toFixed(1)} USDT；10% 试仓保证金上限 = ${(equity * 0.10).toFixed(1)} USDT）
-- 用户补充体感：${userNote || "无"}
+- 账户总资金：${equity} USDT | 单笔试仓风险档位：${riskPct}%（最大允许亏损 ${riskUsdt.toFixed(1)} USDT）
+- 用户补充体感/持仓状态：${userNote || "无"}
 
-【基础参考指标】
-- BTC 日线现价：${fmtNum(btc1d[btc1d.length - 1].c)} | BTC 日线 MA20：${fmtNum(btcMa20D)}
-- ${symbol} 4H MA20：${fmtNum(altMa20_4h)} | 近12根4H相对BTC强弱(RS)：${rsDiff >= 0 ? "+" : ""}${rsDiff.toFixed(2)}%
+【V7 量化引擎预计算数据（已严格按收盘 K 线计算）】
+- BTC 已收盘日线：${fmtNum(btcCloseD)} vs 日线 EMA20：${fmtNum(btcEma20D)} -> ${btcBull ? "多头环境（允许新开多）" : "破位冬天（严禁新开多）"}
+- 14 日 RS（vs BTC）：${targetRS >= 0 ? "+" : ""}${targetRS.toFixed(2)}% | 7 币池实时排行：${rsRanking.map((r, i) => `#${i + 1} ${r.symbol}(${r.rs >= 0 ? "+" : ""}${r.rs.toFixed(1)}%)`).join(", ")}
+- ${symbol} 4H EMA50：${fmtNum(ema50_4h)}（当前${aboveEma50 ? "在上方" : "在下方"}）
+- 4H 收敛检测：前 20 根振幅 ${boxAmpPct.toFixed(2)}%（阈值 <18%）；当前 ATR14=${fmtNum(atr14)} vs ATR50均值=${fmtNum(atr50Mean)} -> ${isConverged ? "满足收敛蓄势" : "未收敛/波动偏大"}
+- 4H 突破与量能：前 30 根 4H 最高价=${fmtNum(high30)}；最新已收盘 4H 收盘=${fmtNum(lastClosed4h.c)}，量比=${volRatio.toFixed(2)}x（阈值 >=1.3x）
+- V7 有效结构止损：${fmtNum(v7Stop)}（由前10根低点*0.997=${fmtNum(structLow10)} 与 entry-2.2*ATR=${fmtNum(atrStop)} 取较低值），止损幅度=${slPct.toFixed(2)}%（红线 <=8%）
+- V7 仓位与滚仓参数：建议名义仓位 ${maxNotional.toFixed(0)} USDT（${leverage}x 杠杆需保证金 ${suggestMargin.toFixed(0)} USDT）；+2R 浮盈加仓触发价=${fmtNum(pyramidPrice)}；右侧移动止盈 4H Donchian20=${fmtNum(donchian20Low)}（BTC破日线EMA20收紧至 Donchian10=${fmtNum(donchian10Low)}）
 
-【BTC 日线最近 15 根裸 K（判断春夏秋冬）】
-${compressKlines(btc1d, 15)}
+【BTC 日线最近 12 根裸 K】
+${compressKlines(btc1d, 12)}
 
-【${symbol} 4H 最近 22 根裸 K（判断大结构、箱体、空间与第几波）】
-${compressKlines(alt4h, 22)}
-
-【${symbol} 15m 最近 24 根裸 K（判断右侧拐点、假突破反包与有效结构止损）】
-${compressKlines(alt15m, 24)}`;
+【${symbol} 4H 最近 26 根裸 K（供审视真实箱体结构、筹码压力与假突破形态）】
+${compressKlines(target4h, 26)}`;
 
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
         let gRes;
@@ -497,7 +713,7 @@ ${compressKlines(alt15m, 24)}`;
             body: JSON.stringify({
               system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
               contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.3 }
+              generationConfig: { temperature: 0.25 }
             })
           });
         } catch (e) {
@@ -532,6 +748,7 @@ ${compressKlines(alt15m, 24)}`;
               const chunk = parsed.candidates?.[0]?.content?.parts?.[0]?.text || "";
               if (chunk) {
                 fullText += chunk;
+                lastReportMarkdown = `# ${symbol} V7 审单报告 (${new Date().toLocaleString()})\n\n` + fullText;
                 aiOutput.innerHTML = renderMarkdown(fullText);
               }
             } catch (_) {}
@@ -546,10 +763,11 @@ ${compressKlines(alt15m, 24)}`;
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "抓取实时 K 线并让 AI 审单";
+        btn.textContent = "运行 V7 量化体检 ＋ AI 流式审单";
       }
     }
   </script>
 </body>
 </html>
+
 
