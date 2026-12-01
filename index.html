@@ -83,12 +83,21 @@
     }
     button:hover { opacity: 0.92; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .btn-sm {
       width: auto;
-      margin-top: 8px;
-      padding: 7px 14px;
+      margin-top: 0;
+      padding: 8px 14px;
       font-size: 12px;
       background: #2c3746;
+    }
+    .btn-green { background: var(--green); }
+    .test-msg {
+      font-size: 12px;
+      margin-top: 10px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      line-height: 1.5;
     }
     .meta-bar {
       display: flex;
@@ -108,6 +117,7 @@
     .ai-output {
       line-height: 1.75;
       font-size: 14.5px;
+      word-break: break-word;
     }
     .ai-output h2, .ai-output h3 {
       font-size: 16px;
@@ -125,11 +135,14 @@
       border-collapse: collapse;
       margin: 10px 0;
       font-size: 13px;
+      display: block;
+      overflow-x: auto;
     }
     .ai-output th, .ai-output td {
       border: 1px solid var(--border);
       padding: 8px;
       text-align: left;
+      white-space: nowrap;
     }
     .ai-output th { background: #0d1117; color: var(--muted); }
     .ai-output code {
@@ -140,35 +153,46 @@
       color: #79c0ff;
     }
     .hidden { display: none; }
-    .err { color: #ff7b72; font-size: 13px; margin-top: 10px; white-space: pre-wrap; }
+    .err {
+      color: #ff7b72;
+      font-size: 13px;
+      margin-top: 10px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>🧠 AI 融合交易决策器</h1>
-    <div class="sub">实时抓币安多周期裸 K ＋ Gemini AI 按「Bit浪浪 × 运动Tony」体系灵活点评</div>
+    <div class="sub">实时抓币安多周期裸 K ＋ Gemini 流式审单（Bit浪浪 × 运动Tony）</div>
 
     <!-- API 设置卡片 -->
     <div class="card">
       <details id="apiDetails">
         <summary>
-          🔑 Gemini API 设置（仅保存在你本机浏览器，不上传 GitHub）
+          🔑 Gemini API 设置（仅存本机浏览器，不上传 GitHub）
           <span id="keyBadge" class="key-status missing">未配置 Key</span>
         </summary>
         <div class="grid-2" style="margin-top:12px;">
           <div>
-            <label>Gemini API Key（从 Google AI Studio 免费获取）</label>
+            <label>Gemini API Key（自动清除空格与换行）</label>
             <input id="apiKey" type="password" placeholder="AIzaSy..." />
           </div>
           <div>
-            <label>模型选择</label>
+            <label>模型选择（点右侧测试可自动拉取可用列表）</label>
             <select id="modelName">
-              <option value="gemini-3.8-flash">gemini-3.8-flash（推荐：极速且免费额度高）</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro（更深度推理，速度稍慢）</option>
+              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview（3.1 Pro：深度推理）</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite（3.1 轻量稳定版）</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash（最新极速版）</option>
             </select>
           </div>
         </div>
-        <button class="btn-sm" onclick="saveApiConfig()">保存设置到本机</button>
+        <div class="btn-row">
+          <button class="btn-sm" onclick="saveApiConfig()">保存设置到本机</button>
+          <button class="btn-sm btn-green" onclick="testGeminiApi()">测试连通性 & 拉取可用模型</button>
+        </div>
+        <div id="apiTestMsg" class="test-msg"></div>
       </details>
     </div>
 
@@ -220,10 +244,14 @@
   </div>
 
   <script>
-    const BINANCE_URL = "https://data-api.binance.vision/api/v3/klines";
+    const BINANCE_ENDPOINTS = [
+      "https://data-api.binance.vision/api/v3/klines",
+      "https://api.binance.com/api/v3/klines",
+      "https://api1.binance.com/api/v3/klines"
+    ];
 
     const SYSTEM_PROMPT = `你是用户的私人加密货币交易风控官，严格执行「Bit浪浪裸K情绪周期 × 运动Tony趋势资金管理」融合交易系统。
-你的职责是根据提供的实时多周期裸 K 数据（BTC 1D、BTC 4H、目标币种 4H 与 15m）和用户计划，给出**犀利、客观、灵活、不机械**的审单建议。不要使用 MACD、KDJ 等复杂指标，只看裸 K 结构、箱体收敛、二次探顶/底、假突破反包、相对强弱(RS)、单根 MA20 与量能。
+你的职责是根据提供的实时多周期裸 K 数据（BTC 1D、BTC 4H、目标币种 4H 与 15m）和用户计划，给出犀利、客观、灵活、不机械的审单建议。不要使用 MACD、KDJ 等复杂指标，只看裸 K 结构、箱体收敛、二次探顶/底、假突破反包、相对强弱(RS)、单根 MA20 与量能。
 
 【核心规则】
 1. 市场季节（BTC 日线定调）：
@@ -251,19 +279,22 @@
 3. **裸 K 结构与大饼季节拆解**：结合你看到的真实 K 线细节（箱体位置、有无假突破/插针、二次探顶/底、相对大饼强弱、属于六大买卖点哪一类）做人性化分析。
 4. **操作与心魔提醒**：给出具体的持仓/分批止盈/加仓纪律；若用户备注了连损、FOMO 或逆势心态，直接严厉点破。`;
 
-    // 初始化读取本地保存的 Key
     window.addEventListener("DOMContentLoaded", () => {
-      const savedKey = localStorage.getItem("gemini_api_key") || "";
-      const savedModel = localStorage.getItem("gemini_model") || "gemini-3.8-flash";
+      const savedKey = (localStorage.getItem("gemini_api_key") || "").replace(/\s+/g, "");
+      const savedModel = localStorage.getItem("gemini_model") || "gemini-3.1-pro-preview";
       document.getElementById("apiKey").value = savedKey;
-      document.getElementById("modelName").value = savedModel;
+
+      const modelSelect = document.getElementById("modelName");
+      modelSelect.value = savedModel;
+      if (!modelSelect.value) modelSelect.value = "gemini-3.1-pro-preview";
+
       updateKeyBadge(savedKey);
       if (!savedKey) document.getElementById("apiDetails").open = true;
     });
 
     function updateKeyBadge(key) {
       const badge = document.getElementById("keyBadge");
-      if (key && key.trim().length > 10) {
+      if (key && key.length > 10) {
         badge.textContent = "已配置本机 Key";
         badge.classList.remove("missing");
       } else {
@@ -273,23 +304,73 @@
     }
 
     function saveApiConfig() {
-      const key = document.getElementById("apiKey").value.trim();
+      const key = document.getElementById("apiKey").value.replace(/\s+/g, "");
       const model = document.getElementById("modelName").value;
+      document.getElementById("apiKey").value = key;
       localStorage.setItem("gemini_api_key", key);
       localStorage.setItem("gemini_model", model);
       updateKeyBadge(key);
-      if (key) document.getElementById("apiDetails").open = false;
+      document.getElementById("apiTestMsg").textContent = "✅ 已保存到本机浏览器";
+    }
+
+    async function testGeminiApi() {
+      const key = document.getElementById("apiKey").value.replace(/\s+/g, "");
+      const msg = document.getElementById("apiTestMsg");
+      const modelSelect = document.getElementById("modelName");
+
+      if (!key) {
+        msg.textContent = "❌ 请先填入 API Key";
+        return;
+      }
+      document.getElementById("apiKey").value = key;
+      msg.textContent = "⏳ 正在测试连接 generativelanguage.googleapis.com ...";
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const data = await res.json();
+        if (!res.ok) {
+          msg.textContent = `❌ 连接成功但被拒绝 (${res.status})：${data.error?.message || "请检查 Key 或代理地区"}`;
+          return;
+        }
+
+        const models = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+          .map(m => m.name.replace("models/", ""))
+          .filter(n => n.includes("gemini"));
+
+        if (models.length) {
+          const prev = modelSelect.value;
+          modelSelect.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join("");
+          modelSelect.value = models.includes(prev) ? prev : models[0];
+          localStorage.setItem("gemini_api_key", key);
+          localStorage.setItem("gemini_model", modelSelect.value);
+          updateKeyBadge(key);
+          msg.textContent = `✅ 连接正常！已自动更新下拉菜单（共 ${models.length} 个可用模型），当前已选：${modelSelect.value}`;
+        } else {
+          msg.textContent = "⚠️ 连接成功，但未返回可用的 Gemini 生成模型。";
+        }
+      } catch (e) {
+        msg.textContent = `❌ 无法连上 Google 服务器（网络/代理问题，请切美/日/新节点并开全局模式）：${e.message}`;
+      }
     }
 
     async function getKlines(symbol, interval, limit = 30) {
-      const url = `${BINANCE_URL}?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${limit}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`币安行情拉取失败 (${symbol} ${interval})，请检查币种名`);
-      const data = await res.json();
-      return data.map(k => ({
-        t: new Date(k[0]).toISOString().slice(5, 16).replace("T", " "),
-        o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5]
-      }));
+      let lastErr = "";
+      for (const base of BINANCE_ENDPOINTS) {
+        try {
+          const url = `${base}?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${limit}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          return data.map(k => ({
+            t: new Date(k[0]).toISOString().slice(5, 16).replace("T", " "),
+            o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5]
+          }));
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+      throw new Error(`【第1步失败】无法连接币安行情（请检查币种名或切换代理节点）：${lastErr}`);
     }
 
     function calcSMA(arr, n) {
@@ -309,19 +390,14 @@
       ).join("\n");
     }
 
-    // 轻量 Markdown 转 HTML（支持标题、粗体、列表、表格）
     function renderMarkdown(md) {
-      let html = md
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-      // 表格转换
+      let html = md.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       html = html.replace(/((?:^\|.+\|\n?)+)/gm, block => {
         const rows = block.trim().split("\n").filter(r => !/^\|[\s\-:|]+\|$/.test(r));
         if (!rows.length) return block;
         const makeRow = (r, tag) => "<tr>" + r.slice(1, -1).split("|").map(c => `<${tag}>${c.trim()}</${tag}>`).join("") + "</tr>";
         return `<table><thead>${makeRow(rows[0], "th")}</thead><tbody>${rows.slice(1).map(r => makeRow(r, "td")).join("")}</tbody></table>`;
       });
-
       html = html
         .replace(/^### (.*$)/gm, "<h3>$1</h3>")
         .replace(/^## (.*$)/gm, "<h2>$1</h2>")
@@ -335,14 +411,15 @@
     }
 
     async function runAIAnalysis() {
-      const apiKey = (document.getElementById("apiKey").value || localStorage.getItem("gemini_api_key") || "").trim();
+      const apiKey = (document.getElementById("apiKey").value || localStorage.getItem("gemini_api_key") || "").replace(/\s+/g, "");
       const model = document.getElementById("modelName").value;
       const errBox = document.getElementById("errBox");
       const btn = document.getElementById("runBtn");
       const resultCard = document.getElementById("resultCard");
+      const aiOutput = document.getElementById("aiOutput");
 
       if (!apiKey) {
-        errBox.textContent = "请先展开上方「Gemini API 设置」填入你的免费 API Key 并保存。";
+        errBox.textContent = "请先展开上方「Gemini API 设置」填入 API Key 并点击保存。";
         errBox.classList.remove("hidden");
         document.getElementById("apiDetails").open = true;
         return;
@@ -378,7 +455,17 @@
         const btcRet = (btc4h[btc4h.length - 1].c / btc4h[btc4h.length - 13].c - 1) * 100;
         const rsDiff = altRet - btcRet;
 
-        btn.textContent = "2/2 Gemini AI 正在按融合体系拆解结构...";
+        document.getElementById("metaBar").innerHTML = `
+          <span class="pill">标的 <b>${symbol}</b></span>
+          <span class="pill">现价 <b>${fmtNum(livePrice)}</b></span>
+          <span class="pill">4H MA20 <b>${fmtNum(altMa20_4h)}</b></span>
+          <span class="pill">RS(vs BTC) <b>${rsDiff >= 0 ? "+" : ""}${rsDiff.toFixed(2)}%</b></span>
+          <span class="pill">模型 <b>${model}</b></span>
+        `;
+        aiOutput.innerHTML = "⏳ 正在连接 Gemini 流式输出审单结果...";
+        resultCard.classList.remove("hidden");
+
+        btn.textContent = "2/2 Gemini AI 正在流式审单...";
 
         const userPrompt = `【用户开单计划】
 - 标的：${symbol}
@@ -401,33 +488,59 @@ ${compressKlines(alt4h, 22)}
 【${symbol} 15m 最近 24 根裸 K（判断右侧拐点、假突破反包与有效结构止损）】
 ${compressKlines(alt15m, 24)}`;
 
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const gRes = await fetch(geminiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-            generationConfig: { temperature: 0.3 }
-          })
-        });
-
-        const gData = await gRes.json();
-        if (!gRes.ok) {
-          throw new Error(gData.error?.message || "Gemini API 调用失败，请检查 API Key 或网络");
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+        let gRes;
+        try {
+          gRes = await fetch(geminiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+              generationConfig: { temperature: 0.3 }
+            })
+          });
+        } catch (e) {
+          throw new Error(`【第2步失败】无法连接 Gemini API（请切美/日/新节点并开全局代理）：${e.message}`);
         }
 
-        const aiText = gData.candidates?.[0]?.content?.parts?.[0]?.text || "未收到 AI 回复";
+        if (!gRes.ok) {
+          const errText = await gRes.text();
+          let errMsg = errText;
+          try { errMsg = JSON.parse(errText).error?.message || errText; } catch (_) {}
+          throw new Error(`【Gemini 拒绝请求 (${gRes.status})】${errMsg}`);
+        }
 
-        document.getElementById("metaBar").innerHTML = `
-          <span class="pill">标的 <b>${symbol}</b></span>
-          <span class="pill">现价 <b>${fmtNum(livePrice)}</b></span>
-          <span class="pill">4H MA20 <b>${fmtNum(altMa20_4h)}</b></span>
-          <span class="pill">RS(vs BTC) <b>${rsDiff >= 0 ? "+" : ""}${rsDiff.toFixed(2)}%</b></span>
-          <span class="pill">模型 <b>${model}</b></span>
-        `;
-        document.getElementById("aiOutput").innerHTML = renderMarkdown(aiText);
-        resultCard.classList.remove("hidden");
+        const reader = gRes.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let fullText = "";
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === "[DONE]") continue;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const chunk = parsed.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              if (chunk) {
+                fullText += chunk;
+                aiOutput.innerHTML = renderMarkdown(fullText);
+              }
+            } catch (_) {}
+          }
+        }
+
+        if (!fullText) {
+          aiOutput.innerHTML = "⚠️ 未收到 AI 文本输出，请尝试切换模型后重试。";
+        }
       } catch (e) {
         errBox.textContent = e.message;
         errBox.classList.remove("hidden");
@@ -439,3 +552,4 @@ ${compressKlines(alt15m, 24)}`;
   </script>
 </body>
 </html>
+
